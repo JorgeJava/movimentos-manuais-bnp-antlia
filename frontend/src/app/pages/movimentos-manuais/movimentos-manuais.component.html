@@ -1,0 +1,133 @@
+<div class="page">
+  <header class="header">
+    <h1>Movimentos Manuais</h1>
+    <p class="subtitle">Desafio BNP Paribas &amp; Antlia</p>
+  </header>
+
+  <section class="form-panel">
+    <div class="form-grid">
+      <div class="field">
+        <label for="mes">Mês</label>
+        <input
+          id="mes"
+          type="text"
+          maxlength="2"
+          [(ngModel)]="mes"
+          (ngModelChange)="onMesAnoChange()"
+          placeholder="MM"
+        />
+      </div>
+
+      <div class="field">
+        <label for="ano">Ano</label>
+        <input
+          id="ano"
+          type="text"
+          maxlength="4"
+          [(ngModel)]="ano"
+          (ngModelChange)="onMesAnoChange()"
+          placeholder="AAAA"
+        />
+      </div>
+
+      <div class="field field-wide">
+        <label for="produto">Produto</label>
+        <select
+          id="produto"
+          [(ngModel)]="codProduto"
+          (ngModelChange)="onProdutoChange()"
+          [disabled]="!camposHabilitados"
+        >
+          <option value="">Selecione...</option>
+          <option *ngFor="let produto of produtos" [value]="produto.codProduto">
+            {{ produto.desProduto }}
+          </option>
+        </select>
+      </div>
+
+      <div class="field field-wide">
+        <label for="cosif">Cosif</label>
+        <select
+          id="cosif"
+          [(ngModel)]="codCosif"
+          [disabled]="!camposHabilitados || !codProduto"
+        >
+          <option value="">Selecione...</option>
+          <option *ngFor="let cosif of cosifs" [value]="cosif.codCosif">
+            {{ cosif.descricaoExibicao }}
+          </option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="valor">Valor</label>
+        <input
+          id="valor"
+          type="number"
+          step="0.01"
+          min="0.01"
+          [(ngModel)]="valValor"
+          [disabled]="!camposHabilitados"
+          placeholder="0,00"
+        />
+      </div>
+
+      <div class="field field-full">
+        <label for="descricao">Descrição</label>
+        <textarea
+          id="descricao"
+          rows="3"
+          maxlength="50"
+          [(ngModel)]="desDescricao"
+          [disabled]="!camposHabilitados"
+          placeholder="Descrição do movimento"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" (click)="limpar()">Limpar</button>
+      <button type="button" class="btn btn-primary" (click)="novo()">Novo</button>
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="incluir()"
+        [disabled]="!camposHabilitados || carregando"
+      >
+        {{ carregando ? 'Incluindo...' : 'Incluir' }}
+      </button>
+    </div>
+
+    <p *ngIf="mensagemErro" class="error">{{ mensagemErro }}</p>
+  </section>
+
+  <section class="grid-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Ano</th>
+          <th>Código do Produto</th>
+          <th>Descrição do Produto</th>
+          <th>NR Lançamento</th>
+          <th>Descrição</th>
+          <th>Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="movimentos.length === 0">
+          <td colspan="7" class="empty">Nenhum movimento encontrado para o período informado.</td>
+        </tr>
+        <tr *ngFor="let movimento of movimentos">
+          <td>{{ movimento.mes | number:'2.0-0' }}</td>
+          <td>{{ movimento.ano }}</td>
+          <td>{{ movimento.codProduto }}</td>
+          <td>{{ movimento.desProduto }}</td>
+          <td>{{ movimento.numLancamentoFormatado }}</td>
+          <td>{{ movimento.desDescricao }}</td>
+          <td class="valor">{{ formatarValor(movimento.valValor) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
